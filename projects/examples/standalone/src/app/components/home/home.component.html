@@ -26,5 +26,16 @@
     <div *ngIf="copyMessage$ | async as copyMessage" class="message-box">
       {{ copyMessage }}
     </div>
+
+    <div *kaHasRoles="['view-profile']">
+      <button (click)="showToken()" style="text-wrap: wrap">Show token</button>
+      @if (token()) {
+        <pre>
+        {{ token() }}
+      </pre>
+      }
+      <button (click)="withdrawal(100)">Perform 100$ withdrawal</button>
+      <button (click)="withdrawal(1000)">Perform 1000$ withdrawal</button>
+    </div>
   </main>
 </div>

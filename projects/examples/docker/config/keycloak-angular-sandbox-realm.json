@@ -1542,6 +1542,147 @@
   "supportedLocales": [],
   "authenticationFlows": [
     {
+      "id": "5a6af25d-22ea-42f4-a511-37e1c4a7a9c0",
+      "alias": "1st Condition Flow",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "Level 1",
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-username-password-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "6ba0cd31-0727-468d-a96f-82d36bd61b39",
+      "alias": "2nd Condition Flow",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "LEvel 2",
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "auth-otp-form",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "fc34bc3e-589f-4e38-8225-bd61936a2a95",
+      "alias": "3rd Condition Flow",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorConfig": "Level 3",
+          "authenticator": "conditional-level-of-authentication",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticator": "webauthn-authenticator",
+          "authenticatorFlow": false,
+          "requirement": "REQUIRED",
+          "priority": 1,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "89643f3d-dbcd-4660-a532-7d0ef96ca347",
+      "alias": "Auth Flow",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": false,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 0,
+          "autheticatorFlow": true,
+          "flowAlias": "1st Condition Flow",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 1,
+          "autheticatorFlow": true,
+          "flowAlias": "2nd Condition Flow",
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "CONDITIONAL",
+          "priority": 2,
+          "autheticatorFlow": true,
+          "flowAlias": "3rd Condition Flow",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
+      "id": "9726ae09-2175-41ca-a1f6-9e1fd903c50f",
+      "alias": "Browser Incl Step up Mechanism",
+      "description": "",
+      "providerId": "basic-flow",
+      "topLevel": true,
+      "builtIn": false,
+      "authenticationExecutions": [
+        {
+          "authenticator": "auth-cookie",
+          "authenticatorFlow": false,
+          "requirement": "ALTERNATIVE",
+          "priority": 0,
+          "autheticatorFlow": false,
+          "userSetupAllowed": false
+        },
+        {
+          "authenticatorFlow": true,
+          "requirement": "ALTERNATIVE",
+          "priority": 1,
+          "autheticatorFlow": true,
+          "flowAlias": "Auth Flow",
+          "userSetupAllowed": false
+        }
+      ]
+    },
+    {
       "id": "6db3ebc1-c16b-4412-9e6d-018a51f80740",
       "alias": "Account verification options",
       "description": "Method with which to verity the existing account",
@@ -2055,6 +2196,31 @@
   ],
   "authenticatorConfig": [
     {
+      "id": "6cb12692-ef28-4204-882c-f6b834086352",
+      "alias": "Level 3",
+      "config": {
+        "loa-condition-level": "3",
+        "loa-max-age": "300"
+      }
+    },
+    {
+      "id": "0eb37a8c-ffd0-4fe9-a489-273025c3e1c2",
+      "alias": "LEvel 2",
+      "config": {
+        "loa-condition-level": "2",
+        "loa-max-age": "0"
+      }
+    },
+    {
+      "id": "1cd9841d-908a-493b-87eb-ce448ac2fe2c",
+      "alias": "Level 1",
+      "config": {
+        "loa-condition-level": "1",
+        "default.reference.maxAge": "300",
+        "loa-max-age": "300"
+      }
+    },
+    {
       "id": "deb37956-752f-43fb-88a8-95890f2686d4",
       "alias": "create unique user config",
       "config": {
@@ -2161,7 +2327,7 @@
       "config": {}
     }
   ],
-  "browserFlow": "browser",
+  "browserFlow": "Browser Incl Step up Mechanism",
   "registrationFlow": "registration",
   "directGrantFlow": "direct grant",
   "resetCredentialsFlow": "reset credentials",

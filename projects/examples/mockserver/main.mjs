@@ -1,11 +1,14 @@
 import express from 'express';
 import cors from 'cors';
+import jwt from 'jsonwebtoken';
+import exp from 'node:constants';
 
 const PORT = process.env.PORT || 8181;
 
 const app = express();
 
-app.use(cors());
+// Configure cors and allow all headers to be returned
+app.use(cors({ exposedHeaders: '*' }));
 app.use(express.json());
 
 const sciFiBooks = [
@@ -21,7 +24,7 @@ const sciFiBooks = [
   { id: 10, title: 'The Stars My Destination', author: 'Alfred Bester', year: 1956 }
 ];
 
-const validateToken = (req, res, next) => {
+const validateToken = (expectedAcrFn) => (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader) return res.status(401).send('Unauthorized');
 
@@ -29,13 +32,44 @@ const validateToken = (req, res, next) => {
   const token = authHeader.split(' ')[1];
   if (!token) return res.status(401).send('Invalid Token Format');
 
+  const decoded = jwt.decode(token, (err, decoded) => {
+    if (err) return res.status(401).send('Invalid Token');
+    req.user = decoded;
+  });
+
+  const expectedAcr = expectedAcrFn(req, res);
+  console.log(`Expected ACR: ${expectedAcr}`);
+  console.log(`Current ACR: ${decoded?.acr}`);
+  // Check for the expected acr value
+  if (decoded?.acr < expectedAcr) {
+    // Change www-authenticate header
+    res.set('WWW-Authenticate', `Bearer error="insufficient_user_authentication", error_description="A different authentication level is required", acr_values="${expectedAcr}"`);
+    return res.status(403).send('Insufficient Level of Authentication');
+  }
+
+  // if (decoded?.auth_time + 15000 < Date.now()) {
+  //   return res.status(403).send('Token Expired');
+  // }
+
   // Simulate token validation
-  req.user = { id: 1, name: 'John Doe' };
+  // req.user = { id: 1, name: 'John Doe' };
   next();
 };
 
-app.get('/api/books', validateToken, (req, res) => {
+app.get('/api/books', validateToken(() => 1), (req, res) => {
   res.json(sciFiBooks);
+});
+
+const determineAcrLevel = (req, res) => {
+  const { amount } = req.body;
+  return amount < 1000 ? 2 : 3;
+};
+
+app.post('/api/withdrawal', validateToken(determineAcrLevel), (req, res) => {
+  const { amount } = req.body;
+  if (!amount) return res.status(400).send('Invalid amount');
+
+  res.json({ message: `Withdraw $${amount}` });
 });
 
 app.use((err, req, res) => {
